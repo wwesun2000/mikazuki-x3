@@ -2,7 +2,7 @@ name: Windows and Android player components
 on:
   push:
     branches: [main, 'fix/**']
-    paths: ['port/**', 'tools/build_public_*.py', 'tools/build_android.py', 'tools/package_android.py', 'tools/android_media_setup.py', 'tools/android_bootstrap.py', 'tests/android_audio_endpoint.cpp', 'local-build-inputs.json', '.github/workflows/windows-gameplay.yml']
+    paths: ['port/**', 'tools/build_public_*.py', 'tools/build_android.py', 'tools/package_android.py', 'tools/verify_release_apk.py', 'tools/android_media_setup.py', 'tools/android_bootstrap.py', 'tests/android_audio_endpoint.cpp', 'local-build-inputs.json', '.github/workflows/windows-gameplay.yml']
   workflow_dispatch:
 permissions:
   contents: read

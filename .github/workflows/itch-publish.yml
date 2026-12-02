@@ -40,8 +40,6 @@ jobs:
       MODE: ${{ inputs.mode || (github.event.workflow_run.event == 'release' && 'publish' || 'verify') }}
       RELEASE_TAG: ${{ inputs.release_tag || (github.event.workflow_run.event == 'release' && github.event.workflow_run.head_branch) || github.event.workflow_run.display_title }}
       EVENT_COMMIT: ${{ github.event.workflow_run.event == 'release' && github.event.workflow_run.head_sha || '' }}
-      ITCH_RELEASE_REVIEWED: ${{ vars.ITCH_RELEASE_REVIEWED }}
-      ITCH_REVIEWED_PROVENANCE_SHA256: ${{ vars.ITCH_REVIEWED_PROVENANCE_SHA256 }}
     steps:
       # workflow_run and manual dispatch both select trusted main. Never execute a release attachment.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -82,9 +80,13 @@ jobs:
       - name: Recheck the current Release and its production review
         env:
           GH_TOKEN: ${{ github.token }}
+          ITCH_RELEASE_REVIEWED: ${{ vars.ITCH_RELEASE_REVIEWED }}
+          ITCH_REVIEWED_PROVENANCE_SHA256: ${{ vars.ITCH_REVIEWED_PROVENANCE_SHA256 }}
         run: python -B tools/itch_channels.py check
       - name: Publish approved channels and confirm their versions
         if: success() && env.MODE == 'publish'
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_RELEASE_REVIEWED: ${{ vars.ITCH_RELEASE_REVIEWED }}
+          ITCH_REVIEWED_PROVENANCE_SHA256: ${{ vars.ITCH_REVIEWED_PROVENANCE_SHA256 }}
         run: python -B tools/itch_channels.py publish
