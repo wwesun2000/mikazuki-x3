@@ -1,8 +1,31 @@
 # itch.io release operations
 
-The Windows channel is `wwesun2000/mikazuki-x3:windows`. Its public project page lists the Windows preview and its checksum. [itch.io project page](https://wwesun2000.itch.io/mikazuki-x3)
+The default release workflow syncs published GitHub Release assets to `wwesun2000/mikazuki-x3` after their distribution review. The existing Windows preview is a separate manual upload. [itch.io downloads](https://wwesun2000.itch.io/mikazuki-x3#download) · [GitHub Releases](https://github.com/wwesun2000/mikazuki-x3/releases)
 
-GitHub prereleases distribute the Android and Windows test packages. The itch release workflow skips prerelease events. [GitHub Releases](https://github.com/wwesun2000/mikazuki-x3/releases) · [Dual-platform build instructions](../PLAYER_BUILD.md)
+| GitHub Release | Windows channel | Android channel |
+| --- | --- | --- |
+| Prerelease | `windows-beta` | `android-beta` |
+| Stable | `windows` | `android` |
+
+## Publish or rehearse a Release
+
+1. Build and test both packages from the same commit. Attach `MikazukiX3-Windows.zip`, one `MikazukiX3-Android-…-universal.apk`, `SHA256SUMS.txt` and `build-provenance.json` to the GitHub Release before publishing it. The 0.1.5 Release includes an example of all four files. [Dual-platform build instructions](../PLAYER_BUILD.md) · [0.1.5 attachments](https://github.com/wwesun2000/mikazuki-x3/releases/tag/playback-0.1.5)
+2. Publishing triggers `Route itch.io release`. Its notification job has no repository permissions. The downstream `Sync verified Windows and Android releases to itch.io` job runs the verification code from `main` in `itch-production`. It downloads only the four public attachments. It checks the tag commit against `main`, GitHub asset digests, both manifests, the Windows file list and executable hashes, and the Android package ID, version, ABI libraries and upgrade signer. Private compile inputs and the signing keystore stay with the build operator.
+3. The worker validates the Windows launch manifest and runs a Butler dry-run on both payloads. Windows gets the unpacked portable game. Android gets a directory containing only the original signed APK so itch can serve that file directly. The account check reads the authenticated account and the published project's identity. [Butler single-file delivery](https://itch.io/docs/butler/single-files.html)
+4. For an approved release, set `ITCH_REVIEWED_PROVENANCE_SHA256` in `itch-production` to the digest of its reviewed `build-provenance.json`, which identifies both packages. Set the existing `ITCH_RELEASE_REVIEWED` switch to `true` after completing the distribution review. A different pair of files needs its own review. A pending review is reported before any upload.
+5. The worker serializes uploads, confirms each channel's version through the public itch API, and skips a channel already serving that version on retry. It only publishes the newest published Release in the selected stable or beta lane. If approval follows the GitHub Release event, dispatch `itch-publish.yml` on `main` with that tag and `mode=publish`. [Butler version lookup](https://itch.io/docs/butler/pushing.html)
+
+To exercise notification, verification and the protected runner with zero uploads, run the following against an existing published Release. The downstream run records the tag, source commit, both asset hashes, channel names and review state in its summary.
+
+```console
+gh workflow run itch-release.yml --repo wwesun2000/mikazuki-x3 --ref main -f preview_tag=playback-0.1.5
+```
+
+### Distribution review for 0.1.5
+
+The Windows ZIP includes the minimal FFmpeg 7.1 executable, matching LGPL 2.1-or-later source, build script, configure log and runtime notices. The Android APK includes LGPLv3, GPLv3 and NDK/LLVM notices. Its six third-party shared libraries for each ABI match the two archives pinned by `tools/android_media_setup.py`. The Android notices link to the FFmpeg source and the corresponding Android build project. [Android notices](../../port/platform/android/app/assets/THIRD-PARTY-NOTICES.txt) · [Pinned upstream build](https://github.com/tqk2811/FFmpegBuild/releases/tag/Release-Android-2026-08-06)
+
+The available records establish package contents and provenance. The release-specific review of distribution rights for the port's game-derived data and translations, plus completion of third-party distribution obligations for both packages, is still open. The production review switch remains `false` as of the 0.1.5 rehearsal. Record the maintainer's review against the exact build provenance before enabling the public upload. [itch.io publisher terms](https://itch.io/docs/legal/terms#4-publisher-content)
 
 ## Historical draft deployment (2026-11-14)
 
@@ -34,18 +57,11 @@ The job is designed to
 fetch that asset, verifies the exact 16-file allowlist, all per-file checksums,
 decoder and source identity, and the pinned Butler binary. It verifies the itch
 account/project is still unpublished before and after pushing `:windows`.
-It does not change visibility or publish the GitHub draft. This is the usable
-update route without uploading private compile inputs to a remote build service,
-but is not operational until the draft-asset permission issue is resolved.
+The draft-only workflow retains those visibility checks. Published Releases use the asset workflow above.
 
-`itch-release.yml` retains the requested Windows source-build/tag/Release route.
-It additionally needs a private compile-input hosting URL and reviewed bundle
-hash; those are **not configured**. It fails closed. `ITCH_RELEASE_REVIEWED=false`
-keeps automatic public release disabled. Do not fabricate rights clearance or
-upload the original disc to make that gate pass. Draft staging and third-party
-license checks are not permission from the original game rights holders.
+## Optional Windows source build
 
-## Source-build route and remaining conditions
+Dispatch `itch-release.yml` with an empty `preview_tag` for the original Windows source-build route. The repository setting `ITCH_TRIGGER=tag` selects that route for `v*` pushes and turns off automatic Release notification. The private compile-input URL and bundle digest for the optional source build are currently unconfigured.
 
 The workflow builds the native player, not an emulator or a downloaded replacement EXE. Public source currently requires the private files listed with SHA256 fingerprints in `local-build-inputs.json`; a clean public clone alone cannot build. Do not upload the ISO or BIOS to CI, GitHub or itch. The private build bundle must contain only those generated inputs and the explicit runtime/legal files below. Their redistribution rights still need review; absence of ISO is not full copyright clearance.
 
@@ -61,20 +77,21 @@ eligible for the itch packager. Project noncommercial conditions do not restrict
 third-party licenses. The project is source-available, not OSI-open-source under
 its noncommercial policy. Original-game/translation rights are a separate issue.
 
-## One-time setup
+## Protected configuration
 
-Create the itch project under the confirmed account and slug. Keep visibility draft until the package and page are reviewed. Create a GitHub environment named `itch-production` and configure:
+The existing environment is `itch-production`. Keep its `main` and `v*` restrictions and the pinned Butler settings.
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `BUTLER_API_KEY` | environment secret | itch API key; never commit or paste into logs |
-| `ITCH_INPUTS_URL` | environment secret | protected HTTPS download URL for a reviewed input ZIP; expiry must cover the run |
-| `ITCH_INPUTS_SHA256` | variable | SHA256 of that exact ZIP |
-| `ITCH_ZIG_SHA256` | variable | independently checked SHA256 of official Zig 0.15.2 Windows x86-64 ZIP |
+| `BUTLER_API_KEY` | existing Actions secret | itch account verification and authorized Butler upload |
+| `ITCH_INPUTS_URL` | environment secret | optional source build only, protected HTTPS download URL for reviewed inputs |
+| `ITCH_INPUTS_SHA256` | variable | optional source build only, SHA-256 of the input ZIP |
+| `ITCH_ZIG_SHA256` | variable | optional source build only, SHA-256 of the official Zig 0.15.2 Windows x86-64 ZIP |
 | `ITCH_BUTLER_VERSION` | variable | exact stable version, e.g. digits.digits.digits; not LATEST |
 | `ITCH_BUTLER_SHA256` | variable | independently checked SHA256 of that exact Windows AMD64 ZIP |
 | `ITCH_RELEASE_REVIEWED` | variable | `true` only after the release-specific rights/license/input review |
-| `ITCH_TRIGGER` | repository variable | default empty: published non-prerelease Release; `tag`: push of `v*` instead |
+| `ITCH_REVIEWED_PROVENANCE_SHA256` | variable | published-asset route, SHA-256 of the specific reviewed provenance file |
+| `ITCH_TRIGGER` | repository variable | empty for dual-platform Release events, `tag` for the optional Windows source-build trigger |
 
 Do not supply secrets through chat. Configure environment branch/tag restrictions so untrusted branches cannot access release credentials. Actions tokens have read-only repository permissions. No pull-request trigger is present. Manual dispatch is available for controlled retries; do not retry an already successful push without checking itch build history.
 
@@ -82,9 +99,9 @@ Protected ZIP layout: all `private_inputs` paths exactly as recorded in `local-b
 
 The input loader verifies the entire ZIP hash, rejects extra/duplicate entries, and only writes exact reviewed paths. The existing build verifies each generated input. No runtime input bundle is retained as a public Actions artifact.
 
-## Pipeline
+## Windows source-build steps
 
-1. Select either Release or tag triggering (not both) to avoid duplicate pushes.
+1. Start the optional source-build route by dispatch or by its configured `v*` tag trigger.
 2. Download checksum-pinned compiler and butler; download and verify protected inputs.
 3. Compile `KamaitachiX3.exe` and native `MikazukiX3.exe` on Windows.
 4. `tools/package_itch.py` copies exactly three AMD64 executables, launch manifest, bilingual instructions, nine legal/build texts and the exact FFmpeg source archive, then adds SHA256SUMS (16 files total). It never copies a workspace recursively. ISO/BIN/IMG/BIOS, media, caches, credentials and saves are not eligible paths.
