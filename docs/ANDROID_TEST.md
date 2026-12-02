@@ -1,10 +1,10 @@
-# Android 测试版 0.1.1
+# Android 测试版
 
 这是现有 Windows 原生移植的 Android 前端，共用 `port/core/` 的原游戏逻辑、原盘资源验证、翻译和存档格式。没有另建剧情播放器，也不运行 PS2 模拟器。此阶段先提供可安装的测试包。
 
 ## 安装与开始
 
-1. 将 `MikazukiX3-Android-0.1.1-test-arm64-v8a.apk` 复制到手机安装。此包使用测试证书，暂未上架应用商店。已有 0.1.0 可直接覆盖安装并保留应用内进度，不要先卸载。
+1. 从发行版下载文件名以 `-universal.apk` 结尾的安装包。它支持 arm64-v8a 和 x86_64，最低要求 Android 8.0。已有测试版请直接覆盖安装，以保留应用内进度。[版本下载](https://github.com/wwesun2000/mikazuki-x3/releases)
 2. 将自己持有的日版原盘 ISO 放到手机本地存储。支持的镜像为 SLPM-66452，大小 **3,594,551,296 字节**。保持 ISO 格式，不要解包，也不要选择 ZIP/7z 压缩包。
 3. 打开应用，点「选择游戏 ISO」。在 Android 系统文件选择器中找到该文件。系统会授予这个文件的读取权限；应用直接随机读取原盘，不额外复制整盘素材。
 4. 点「从头开始」，选择篇章。默认显示简体中文，保留原图和原声。右侧「设置」可切换日中英文字和扫描线滤镜。画面使用普通平滑缩放，不含 AI 超分或其他滤镜选择。
@@ -38,7 +38,7 @@
 - 使用 Android Canvas、标准文件访问接口、AAudio 和应用内 FFmpeg 解码，不依赖特定 GPU 品牌扩展。
 - APK 内所有本机共享库已检查 16KB LOAD 段对齐、依赖、签名及 ZIP 对齐。该检查不代表已通过所有 16KB 页设备的实际运行验证。
 - 已分别检查 Android 11 的 x86_64 执行与该模拟器 ARM 翻译环境中的 ARM64 安装包。**iQOO 真机、其他 Android 版本、刘海/挖孔尺寸、蓝牙音频以及长时间运行仍需实机反馈。**
-- 这是首个触屏测试版；尚未实现逐控件 TalkBack、独立大字号模式、原生 32 位 ARM 包和面向用户的存档迁移入口。没有声称全部分支已在 Android 重走验证。
+- 目前待覆盖的项目包括逐控件 TalkBack、独立大字号模式、32 位 ARM、玩家存档迁移及全分支真机验证。
 
 ## 开发与复现
 
@@ -47,8 +47,9 @@
 ```powershell
 ./tools/python.ps1 tools/android_bootstrap.py
 ./tools/python.ps1 tools/android_media_setup.py
-./tools/python.ps1 tools/build_android.py --abi arm64-v8a
-./tools/python.ps1 tools/package_android.py --abi arm64-v8a
+./tools/python.ps1 tools/build_android.py --abi arm64-v8a --inputs <本地构建输入目录>
+./tools/python.ps1 tools/build_android.py --abi x86_64 --inputs <本地构建输入目录>
+./tools/python.ps1 tools/package_android.py --abi universal --keystore <原测试版密钥库路径>
 ```
 
 构建复用 `local/pc-core/player/*locale_data.inc` 的已采用译文。APK、SHA-256 和原生输入指纹写入 `local/releases/android`。测试证书留在 `local/android-build/test-signing.keystore`，不要提交到公开仓库；后续覆盖安装测试版需要继续使用同一证书。
