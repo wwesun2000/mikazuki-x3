@@ -25,7 +25,9 @@ gh workflow run itch-release.yml --repo wwesun2000/mikazuki-x3 --ref main -f pre
 
 The Windows ZIP includes the minimal FFmpeg 7.1 executable, matching LGPL 2.1-or-later source, build script, configure log and runtime notices. The Android APK includes LGPLv3, GPLv3 and NDK/LLVM notices. Its six third-party shared libraries for each ABI match the two archives pinned by `tools/android_media_setup.py`. The Android notices link to the FFmpeg source and the corresponding Android build project. [Android notices](../../port/platform/android/app/assets/THIRD-PARTY-NOTICES.txt) · [Pinned upstream build](https://github.com/tqk2811/FFmpegBuild/releases/tag/Release-Android-2026-08-06)
 
-The available records establish package contents and provenance. The release-specific review of distribution rights for the port's game-derived data and translations, plus completion of third-party distribution obligations for both packages, is still open. The production review switch remains `false` as of the 0.1.5 rehearsal. Record the maintainer's review against the exact build provenance before enabling the public upload. [itch.io publisher terms](https://itch.io/docs/legal/terms#4-publisher-content)
+In both Android ABIs, the FFmpeg configuration records 19 enabled external-library options, including libopenh264, libopus and libvpx. Completion of the corresponding third-party notices and source review for this distribution still needs a maintainer record.
+
+The publisher's announcement for this title covers gameplay videos. Its published fan-content title list omits this game. The project records examined contain no separate permission covering distribution of the port's game-derived data and translations on itch.io. The production review switch is `false` for the 0.1.5 rehearsal. Record the basis for distribution against the exact build provenance before enabling the public upload. [Publisher announcement](https://www.spike-chunsoft.co.jp/news/43622/) · [Fan-content guidelines](https://www.spike-chunsoft.co.jp/fancontent-guidelines/) · [itch.io publisher terms](https://itch.io/docs/legal/terms#4-publisher-content)
 
 ## Historical draft deployment (2026-11-14)
 
