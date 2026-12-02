@@ -202,9 +202,21 @@ public final class MainActivity extends Activity {
             if(!ready){paragraph(c,text("请准备日版原盘 ISO。选择后直接读取，保留原声。","Select your Japanese original-disc ISO. Original audio is preserved.","日本版のディスク ISO を選択してください。音声は原作のままです。"),x,y,w,15*unit,white);button(c,x,y+70*unit,w,48*unit,text("选择游戏 ISO","Choose game ISO","ISO を選択"),true,false,()->chooseIso());}
             else if(page.equals("new")||page.equals("load")){JSONArray editions=arr(state,"editions");for(int i=0;i<editions.length();++i){String e=editions.optString(i);final String name=e;String title=e.equals("sn2")?text("舒普尔旅馆篇","Spur Lodge","ペンション“シュプール”編"):e.equals("sn4")?text("监狱岛的童谣篇","The Prison Island Children's Song","監獄島のわらべ唄編"):text("三日月岛事件的真相篇","The Mikazuki Island Incident","三日月島事件の真相編");button(c,x,y+i*(bh+8*unit),w,bh,title,true,false,()->{if(page.equals("new"))startGame(name,-1);else{loadEdition=name;page="slots";requestNotes(name);invalidate();}});}}
             else if(page.equals("notes")){for(int i=0;i<originalNotes.length;++i){final int id=originalNotes[i];float cw=(w-10*unit)/2;button(c,x+(i/5)*(cw+10*unit),y+(i%5)*40*unit,cw,34*unit,text("原记忆卡记录 ","Original card record ","メモリーカード ")+(id+1),true,false,()->startGame(loadEdition,100+id));}}
-            else if(page.equals("slots")){for(int i=0;i<10;++i){final int slot=i;boolean exists=new File(getFilesDir(),"session/saves/"+loadEdition+"-"+(i+1)+".kx3save").isFile();float cw=(w-10*unit)/2;button(c,x+(i/5)*(cw+10*unit),y+(i%5)*40*unit,cw,34*unit,text("存档 ","Save ","セーブ ")+(i+1),exists,false,()->startGame(loadEdition,slot));}
-                button(c,stage.left+18*unit,b-90*unit,stage.width()-36*unit,34*unit,notesLoading?text("正在读取记忆卡……","Reading card…","メモリーカードを確認中…"):text("原记忆卡记录","Original memory card","メモリーカード")+" · "+originalNotes.length,!notesLoading&&originalNotes.length>0,false,()->{page="notes";invalidate();});
-                if(new File(getFilesDir(),"session/saves/"+loadEdition+"-suspend.kx3save").isFile())button(c,stage.left+18*unit,b-45*unit,stage.width()-36*unit,34*unit,text("继续上次离开的位置","Resume previous session","前回の続き"),true,false,()->startGame(loadEdition,-2));}
+            else if(page.equals("slots")){
+                float slotUnit=Math.min(unit,(b-t)/370f);
+                float gridTop=t+120*slotUnit;
+                float notesTop=b-90*slotUnit;
+                float rowStep=Math.min(40*slotUnit,(notesTop-gridTop)/5);
+                float rowHeight=Math.min(34*slotUnit,rowStep*.85f);
+                float cw=(w-10*unit)/2;
+                for(int i=0;i<10;++i){
+                    final int slot=i;
+                    boolean exists=new File(getFilesDir(),"session/saves/"+loadEdition+"-"+(i+1)+".kx3save").isFile();
+                    button(c,x+(i/5)*(cw+10*unit),gridTop+(i%5)*rowStep,cw,rowHeight,text("存档 ","Save ","セーブ ")+(i+1),exists,false,()->startGame(loadEdition,slot));
+                }
+                button(c,stage.left+18*unit,notesTop,stage.width()-36*unit,34*slotUnit,notesLoading?text("正在读取记忆卡……","Reading card…","メモリーカードを確認中…"):text("原记忆卡记录","Original memory card","メモリーカード")+" · "+originalNotes.length,!notesLoading&&originalNotes.length>0,false,()->{page="notes";invalidate();});
+                if(new File(getFilesDir(),"session/saves/"+loadEdition+"-suspend.kx3save").isFile())button(c,stage.left+18*unit,b-45*slotUnit,stage.width()-36*unit,34*slotUnit,text("继续上次离开的位置","Resume previous session","前回の続き"),true,false,()->startGame(loadEdition,-2));
+            }
             else {button(c,x,y,w,bh,text("从头开始","New game","始めから"),true,false,()->{page="new";invalidate();});button(c,x,y+bh+10*unit,w,bh,text("继续进度","Continue","続きから"),true,false,()->{page="load";invalidate();});button(c,x,y+2*(bh+10*unit),w,bh,text("设置","Settings","設定"),true,false,()->openSettings());}
             button(c,stage.right+7*unit,t+65*unit,r-stage.right-14*unit,42*unit,text("原盘","Game ISO","ディスク"),true,false,()->chooseIso());button(c,stage.right+7*unit,t+115*unit,r-stage.right-14*unit,42*unit,text("截图","Capture","画像保存"),true,false,()->capture());
             if(!page.equals("home"))button(c,l+8*unit,t+90*unit,Math.max(40*unit,stage.left-l-16*unit),42*unit,text("返回","Back","戻る"),true,false,()->{page=page.equals("notes")?"slots":"home";invalidate();});
