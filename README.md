@@ -1,23 +1,27 @@
 # Mikazuki X3
 
-**English** · An unofficial native Windows port of *Kamaitachi no Yoru ×3: Mikazuki-jima Jiken no Shinsō*. The player reads artwork, Japanese voices and story resources directly from your own Japanese PS2 disc image. The port runs recovered game logic in C++ and provides mouse and keyboard controls, saves, fullscreen, Scale2x, scanlines and Japanese, Chinese and English text.
+**中文** · 《镰鼬之夜×3 三日月岛事件的真相》Windows 与 Android 非官方原生移植。请自备日版 PS2 原盘镜像（SLPM-66452）。两个平台都从镜像读取原画面和日语原声，文字可切换日文、简体中文或英文。
 
-**日本語** · 『かまいたちの夜×3 三日月島事件の真相』の非公式 Windows ネイティブ移植です。プレイにはご自身で用意した日本版 PS2 の原盤イメージが必要です。原作の音声と画像を使用し、日本語・中国語・英語のテキストを切り替えられます。
+**English** · An unofficial native Windows and Android port of *Kamaitachi no Yoru ×3: Mikazuki-jima Jiken no Shinsō*. Select your own Japanese PS2 disc image to play with the original art and voices and Japanese, Chinese or English text.
 
-**中文** · 《镰鼬之夜×3 三日月岛事件的真相》的非官方 Windows 原生移植。游戏资源从自备日版 PS2 原盘镜像读取，保留日语原声和原图，可切换日中英文字。
+**日本語** · 『かまいたちの夜×3 三日月島事件の真相』の非公式 Windows・Android 移植です。ご自身で用意した日本版のディスクイメージを選択してください。原作の音声・画像を使用し、表示言語を日本語・中国語・英語から選べます。
 
-## Downloads
+## 下载与安装 · Downloads
 
-Ready-to-run packages are provided under [GitHub Releases](https://github.com/wwesun2000/mikazuki-x3/releases).
+在最新测试版的 **Assets** 中下载对应平台的文件。每个版本附有更新说明和 SHA-256 校验值。[GitHub Releases](https://github.com/wwesun2000/mikazuki-x3/releases)
 
-- **Windows:** extract the portable ZIP and launch `MikazukiX3.exe`. A command-script launcher is not required.
-- **Android 0.1.1 test:** install the ARM64 APK on Android 8.0 or newer, then select your own ISO using the system file picker. Landscape touch controls, a centered scene, moonlit side menus, direct branch selection, Japanese/Chinese/English text, saves, scanlines and screenshot location codes are included. No virtual D-pad or controller buttons are shown. See the [Android test guide](docs/ANDROID_TEST.md).
-- **中文：** Windows 压缩包解压后双击 EXE；安卓直接安装 APK，触屏操作，画面居中、两侧菜单，仅保留扫描线滤镜。两个版本均需自备日版原盘 ISO，不需要 BIOS。安卓目前为测试版。
-- **日本語：** Windows は ZIP を展開して EXE を実行、Android は ARM64 APK をインストールしてください。日本版 ISO は各自で用意してください。Android はタッチ操作・走査線フィルター対応のテスト版です。
+| 平台 | 下载文件 | 开始游玩与更新 |
+| --- | --- | --- |
+| Windows x64 | `MikazukiX3-Windows.zip` | 完整解压，启动 `MikazukiX3.exe`，选择 ISO。换目录升级时，复制旧版整个 `local/pc-core/player/saves/` 文件夹。 |
+| Android 8.0+（arm64-v8a / x86_64） | 文件名以 `-universal.apk` 结尾 | 在旧版上直接安装即可保留应用数据。首次启动通过系统文件选择器打开 ISO。[触屏、存档与截图](docs/ANDROID_TEST.md) |
 
 Packages contain no ISO, BIOS or personal save data. Android has been checked in an emulator, including ARM64 execution under translation; physical iQOO Z9 Turbo, other devices and 16KB-page execution still need real-device feedback. Static 16KB ELF alignment checks alone are not a claim of device validation.
 
+For Windows, extract the entire ZIP and run `MikazukiX3.exe`. On Android, install the universal APK over your existing test version. Windows は ZIP を展開して EXE を実行し、Android は既存のテスト版に APK を上書きインストールしてください。
+
 ## What you can build
+
+The release workflow builds the Windows launcher, Windows and Android public objects, and the Android Java/resources shell. The release operator uses the same commit and verified local inputs for the remaining native compilation, links, packaging and signing. [Dual-platform build instructions](docs/PLAYER_BUILD.md) · [itch.io release operations](docs/itch/RELEASE.md)
 
 This repository contains the host runtime and game logic, the Windows and Android UIs, ISO and FAD tools, generators, Ghidra scripts and tests. Run the Python disc tools with Python 3.13. Their isolated tests create small synthetic fixtures.
 

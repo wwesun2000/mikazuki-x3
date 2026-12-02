@@ -58,6 +58,8 @@ def main():
             revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
             if info['revision']!=revision or subprocess.call(['git','diff','--quiet','HEAD','--','port'],cwd=ROOT):
                 raise ValueError('CI objects and working sources differ')
+            if 'launcher_sha256' in info and digest(artifact/'MikazukiX3.exe')!=info['launcher_sha256']:
+                raise ValueError('CI launcher hash mismatch')
             for name,expected in info['objects'].items():
                 obj=artifact/(Path(name).stem+'.obj')
                 if name not in sources or digest(obj)!=expected:

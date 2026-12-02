@@ -1,13 +1,14 @@
-name: Build public Windows gameplay modules
+name: Windows and Android player components
 on:
   push:
-    branches: [main, fix/gameplay-recovery]
-    paths: ['port/**', 'tools/build_public_objects.py', '.github/workflows/windows-gameplay.yml']
+    branches: [main, 'fix/**']
+    paths: ['port/**', 'tools/build_public_*.py', 'tools/build_android.py', 'tools/package_android.py', 'tools/android_media_setup.py', 'tools/android_bootstrap.py', 'tests/android_audio_endpoint.cpp', 'local-build-inputs.json', '.github/workflows/windows-gameplay.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   compile:
+    name: Windows x64 launcher and objects
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -25,4 +26,33 @@ jobs:
         with:
           name: windows-public
           path: build/windows-public/
+          if-no-files-found: error
+  android:
+    name: Android native objects and Java shell
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile public sources for both ABIs and link Java resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:JAVA_HOME = $env:JAVA_HOME_21_X64
+          $env:ANDROID_NDK_HOME = Join-Path $env:ANDROID_HOME 'ndk/28.2.13676358'
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'ndk;28.2.13676358' 'platforms;android-35' 'build-tools;35.0.0'
+          python -B tools/android_media_setup.py
+          foreach ($abi in 'arm64-v8a','x86_64') {
+            python -B tools/build_android.py --abi $abi --public-output "build/android-public/$abi"
+          }
+          python -B tools/package_android.py --shell-output build/android-public/shell
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-public
+          path: |
+            build/android-public/*/*.o
+            build/android-public/*/objects.json
+            build/android-public/shell/shell.*
           if-no-files-found: error

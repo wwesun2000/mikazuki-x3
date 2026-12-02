@@ -37,9 +37,11 @@ def main():
     if not {'port/core/story_frame.cpp','port/platform/windows/story_text_layout.cpp'} <= objects.keys():
         raise RuntimeError('Gameplay modules missing from public build')
     revision = subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip()
-    (args.output/'objects.json').write_text(json.dumps({'revision':revision,'objects':objects},indent=2))
+    launcher=args.output/'MikazukiX3.exe'
     subprocess.run([args.zig.resolve(),'c++',*FLAGS,'-municode','-Wl,--subsystem,windows',
-                    ROOT/'port/platform/windows/portable_launcher.cpp','-luser32','-o',args.output/'MikazukiX3.exe'],check=True)
+                    ROOT/'port/platform/windows/portable_launcher.cpp','-luser32','-o',launcher],check=True)
+    (args.output/'objects.json').write_text(json.dumps({'revision':revision,'objects':objects,
+        'launcher_sha256':hashlib.sha256(launcher.read_bytes()).hexdigest()},indent=2))
 
 if __name__ == '__main__':
     main()
