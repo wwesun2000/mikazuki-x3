@@ -1,10 +1,12 @@
 # itch.io release operations
 
-Target: `wwesun2000/mikazuki-x3:windows`. Page: https://wwesun2000.itch.io/mikazuki-x3 (exists as an unpublished draft).
+The Windows channel is `wwesun2000/mikazuki-x3:windows`. Its public project page lists the Windows preview and its checksum. [itch.io project page](https://wwesun2000.itch.io/mikazuki-x3)
 
-## Verified draft deployment (2026-11-14)
+GitHub prereleases distribute the Android and Windows test packages. The itch release workflow skips prerelease events. [GitHub Releases](https://github.com/wwesun2000/mikazuki-x3/releases) · [Dual-platform build instructions](../PLAYER_BUILD.md)
 
-The itch project exists as ID `5357914` and must remain **Draft**. Environment
+## Historical draft deployment (2026-11-14)
+
+During the original staging check, itch project `5357914` was a draft. Environment
 `itch-production` permits `main` and `v*`. The existing repository Secret
 `BUTLER_API_KEY` is inherited by these jobs; its value was not retrieved.
 Read-only credential run `43562718737` passed for `wwesun2000` and this draft.
@@ -20,15 +22,14 @@ binary is `de7da4cad7baafe6995dd43d420e42ac6a8f6767669550915ad2f6ffe2a4f2b2`.
 The historical formal player was not overwritten. These are smoke checks, not
 full-route, itch Desktop App or updater/save-migration acceptance.
 
-For this draft, use `itch-draft-upload.yml`: upload the locally verified ZIP to
+The procedure tested for that draft used `itch-draft-upload.yml`: upload the locally verified ZIP to
 a **draft GitHub Release**, then dispatch on `main` with its numeric asset ID and
-the SHA256 from the package audit. **Current blocker:** runs `43564729820` and
+the SHA256 from the package audit. During staging, runs `43564729820` and
 `43565003681` could not download the unpublished draft asset; the latter records
 HTTP 403. The proposed `contents: write` token change was rejected by automatic
 approval review and was not pushed. The job retains `contents: read`, performs
 only GET requests for retrieval and does not persist checkout credentials.
-Owner approval is required before expanding its permissions. No Butler upload
-has succeeded yet; the actual itch draft ZIP was uploaded through the website.
+The draft ZIP was uploaded through the website after those Butler runs failed.
 The job is designed to
 fetch that asset, verifies the exact 16-file allowlist, all per-file checksums,
 decoder and source identity, and the pinned Butler binary. It verifies the itch

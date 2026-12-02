@@ -10,6 +10,8 @@
 
 在最新测试版的 **Assets** 中下载对应平台的文件。每个版本附有更新说明和 SHA-256 校验值。[GitHub Releases](https://github.com/wwesun2000/mikazuki-x3/releases)
 
+itch.io 提供 Windows 预览版。两个渠道各自标明版本和下载文件。[itch.io 项目页](https://wwesun2000.itch.io/mikazuki-x3)
+
 | 平台 | 下载文件 | 开始游玩与更新 |
 | --- | --- | --- |
 | Windows x64 | `MikazukiX3-Windows.zip` | 完整解压，启动 `MikazukiX3.exe`，选择 ISO。换目录升级时，复制旧版整个 `local/pc-core/player/saves/` 文件夹。 |
