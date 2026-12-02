@@ -10,7 +10,7 @@
 
 在最新测试版的 **Assets** 中下载对应平台的文件。每个版本附有更新说明和 SHA-256 校验值。[GitHub Releases](https://github.com/wwesun2000/mikazuki-x3/releases)
 
-itch.io 提供 Windows 预览版。两个渠道各自标明版本和下载文件。[itch.io 项目页](https://wwesun2000.itch.io/mikazuki-x3)
+0.1.5 的 Windows 和 Android 测试包均可从 GitHub 下载。itch.io 目前提供此前的 Windows 预览版。GitHub 发布新版时会自动校验双平台附件，分发审核通过后推送到 itch.io 对应的正式或测试渠道。[itch.io 下载页](https://wwesun2000.itch.io/mikazuki-x3#download) · [发布与审核流程](docs/itch/RELEASE.md)
 
 | 平台 | 下载文件 | 开始游玩与更新 |
 | --- | --- | --- |

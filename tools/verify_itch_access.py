@@ -1,4 +1,5 @@
-"""Read-only check of the supplied itch credential and target draft. Never log secrets."""
+"""Check the itch credential, project identity and expected visibility with GET requests."""
+import argparse
 import json
 import os
 import urllib.request
@@ -7,7 +8,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def main():
+def main(visibility='draft'):
     key = os.environ.get('BUTLER_API_KEY', '').strip()
     if not key:
         raise SystemExit('BUTLER_API_KEY is missing')
@@ -35,10 +36,12 @@ def main():
     info=get('credentials/info')
     if info.get('scopes'):
         raise SystemExit('Scoped credential: publishing rights need separate review')
-    if target.get('published'):
-        raise SystemExit('Expected Draft, but project is published; do not upload automatically')
-    print('PASS: API authentication; expected account; target project edit visibility; unscoped key; project remains unpublished.')
+    if target.get('published') is not (visibility == 'published'):
+        raise SystemExit('Project visibility differs from expected ' + visibility)
+    print('Verified account wwesun2000, project 5357914, unscoped credential and ' + visibility + ' visibility.')
     print('Read-only check. No files uploaded and no project settings changed.')
 
 if __name__=='__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--visibility', choices=('draft', 'published'), default='draft')
+    main(parser.parse_args().visibility)

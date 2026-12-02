@@ -3,9 +3,9 @@ from pathlib import Path
 import argparse, json, os, shutil, subprocess, tempfile, zipfile
 from xml.etree import ElementTree
 from build_android import ROOT,DEPEND,TC,OUT,digest,revision
+from verify_release_apk import ABIS, CERT_SHA256, RUNTIME_LIBS, verify_signer
 
 APP=ROOT/'port/platform/android/app'
-TEST_CERT='363d444795dd3cecc3580c8cee3170b92afcbfba523be6564e881521e49e04fc'
 
 def run(args):subprocess.run(list(map(str,args)),check=True)
 
@@ -52,10 +52,9 @@ def main(abi,shell_output,shell_input,keystore):
         return
     if not keystore.is_file():
         raise SystemExit('Supply the existing test signing keystore for compatible upgrades.')
-    abis=['arm64-v8a','x86_64'] if abi=='universal' else [abi]
+    abis=ABIS if abi=='universal' else [abi]
     builds={arch:json.loads((OUT/arch/'build.json').read_bytes()) for arch in abis}
     with zipfile.ZipFile(unsigned,'a',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        libs=['libavutil.so','libswresample.so','libavcodec.so','libavformat.so','libswscale.so','libc++_shared.so']
         for arch in abis:
             native=OUT/arch/'libmikazuki.so'
             if builds[arch]['abi']!=arch or digest(native)!=builds[arch]['sha256']:
@@ -63,7 +62,7 @@ def main(abi,shell_output,shell_input,keystore):
             if shell_input and builds[arch].get('public_revision')!=info['revision']:
                 raise ValueError('Native library and Java shell revisions differ: '+arch)
             media=DEPEND/'ffmpeg'/arch
-            for name in libs:z.write(media/'lib'/name,'lib/'+arch+'/'+name)
+            for name in RUNTIME_LIBS:z.write(media/'lib'/name,'lib/'+arch+'/'+name)
             z.write(native,'lib/'+arch+'/libmikazuki.so')
         z.write(DEPEND/'ffmpeg'/abis[0]/'LICENSE.txt','assets/FFmpeg-LGPL.txt')
         if (APP/'assets').exists():
@@ -75,14 +74,12 @@ def main(abi,shell_output,shell_input,keystore):
     signed=work/'signed.apk'
     password=['--ks-pass','env:MIKAZUKI_STORE_PASS'] if 'MIKAZUKI_STORE_PASS' in os.environ else []
     run([java/'java.exe','-jar',bt/'lib/apksigner.jar','sign','--ks',keystore,*password,'--out',signed,aligned])
-    verified=subprocess.check_output([java/'java.exe','-jar',bt/'lib/apksigner.jar','verify','--verbose','--print-certs',signed],text=True)
-    if 'Number of signers: 1' not in verified.splitlines() or 'Signer #1 certificate SHA-256 digest: '+TEST_CERT not in verified.splitlines():
-        raise ValueError('APK signer differs from the released upgrade certificate')
+    verify_signer(signed, java/'java.exe', bt)
     run([bt/'zipalign.exe','-c','-P','16','4',signed])
     os.replace(signed,apk)
     record={'apk':str(apk),'sha256':digest(apk),'bytes':apk.stat().st_size,'abi':abi,'min_api':26,'target_api':35,
         'native':builds if abi=='universal' else builds[abi],'ui_sources':{p.relative_to(ROOT).as_posix():digest(p) for p in (APP/'src').rglob('*.java')},
-        'ci_shell':info if shell_input else None,'signer_sha256':TEST_CERT,
+        'ci_shell':info if shell_input else None,'signer_sha256':CERT_SHA256,
         'app_inputs':{str(p.relative_to(ROOT)):digest(p) for p in APP.rglob('*') if p.is_file()},
         'packager_sha256':digest(Path(__file__))}
     (release/f'MikazukiX3-Android-{version}-{abi}.json').write_text(json.dumps(record,indent=2),encoding='utf-8')
